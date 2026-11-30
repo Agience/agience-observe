@@ -3,6 +3,7 @@
 
     python agience.py install     # build the environment, install the services, seed the trust
     python agience.py start       # run the four services in the foreground
+    python agience.py stop        # stop the services a `start` under this home runs
     python agience.py status      # what is installed and where
 
 Everything lands under one directory (``--home``, default ``~/.agience``): the virtualenv, the key
@@ -34,6 +35,7 @@ out to the virtualenv's own Python for everything that needs a dependency.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import signal
 import socket
@@ -168,6 +170,11 @@ class Layout:
     @property
     def keys(self) -> Path:
         return self.data / "keys"
+
+    @property
+    def run_file(self) -> Path:
+        """The process ids a running `start` serves with, which `stop` ends."""
+        return self.data / "run" / "services.json"
 
     @property
     def site_packages(self) -> Path:
@@ -392,11 +399,16 @@ def cmd_start(args: argparse.Namespace) -> int:
     env.setdefault("CRYSTAL_URI", CRYSTAL.url)
     env.setdefault("MANTLE_LATTICE_PATH", str(layout.data / "mantle" / "mantle.db"))
 
+    # On Windows each service gets its own process group: a Ctrl-Break sent to its group is the
+    # signal uvicorn stops cleanly on, and it reaches that service alone.
+    flags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
     started: list[tuple[Service, subprocess.Popen]] = []
     try:
         for service in SERVICES:
             say(f"starting {service.name} on {service.url}")
-            started.append((service, subprocess.Popen(service.command(layout.python), env=env)))
+            started.append((service, subprocess.Popen(service.command(layout.python), env=env,
+                                                      creationflags=flags)))
+            record_run(layout, started)
 
             # Wait for this one before starting the next: the order is a dependency order, and a
             # peer that comes up against an authority with no key set reports a trust failure.
@@ -423,12 +435,85 @@ def cmd_start(args: argparse.Namespace) -> int:
     finally:
         for _, process in reversed(started):
             if process.poll() is None:
-                process.send_signal(signal.SIGTERM if os.name != "nt" else signal.SIGBREAK)
+                process.send_signal(signal.SIGTERM if os.name != "nt" else signal.CTRL_BREAK_EVENT)
         for _, process in reversed(started):
             try:
                 process.wait(timeout=15)
             except subprocess.TimeoutExpired:
                 process.kill()
+        layout.run_file.unlink(missing_ok=True)
+
+
+def record_run(layout: Layout, started: list[tuple[Service, subprocess.Popen]]) -> None:
+    """Write the run file: this process and each service's id, so `stop` can end them when this
+    process is ended without its cleanup (a killed background start)."""
+    layout.run_file.parent.mkdir(parents=True, exist_ok=True)
+    layout.run_file.write_text(json.dumps({
+        "start": os.getpid(),
+        "services": {service.name: process.pid for service, process in started},
+    }), encoding="utf-8")
+
+
+def end_process(pid: int, force: bool) -> None:
+    """End `pid` and, on Windows, every process it started. Gone already is fine.
+
+    On Windows a polite taskkill only reaches a process with a window; one it refuses is forced."""
+    if os.name == "nt":
+        def kill(*flag):
+            return subprocess.run(["taskkill", "/PID", str(pid), "/T", *flag],
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                  check=False).returncode
+        if force or kill() != 0:
+            kill("/F")
+        return
+    try:
+        os.kill(pid, signal.SIGKILL if force else signal.SIGTERM)
+    except (ProcessLookupError, PermissionError):
+        pass
+
+
+def ports_free(services, timeout: float) -> list[Service]:
+    """Wait up to `timeout` for every service's port to close. Answers those still bound."""
+    deadline = time.monotonic() + timeout
+    while True:
+        bound = [s for s in services if port_is_bound(s.port, timeout=0.5)]
+        if not bound or time.monotonic() >= deadline:
+            return bound
+        time.sleep(0.25)
+
+
+def cmd_stop(args: argparse.Namespace) -> int:
+    """End the `start` recorded under this home and its services, then check every port is free.
+
+    Each service is asked to stop first and forced after 15 s. Only recorded ids are ended: a
+    listener on a service port that this home did not start is reported, never killed."""
+    layout = Layout(Path(args.home))
+    try:
+        recorded = json.loads(layout.run_file.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        recorded = None
+    except (OSError, ValueError):
+        die(f"the run file {layout.run_file} cannot be read")
+    if recorded is None:
+        say("no running start recorded under this home")
+    else:
+        pids = [int(p) for p in recorded.get("services", {}).values()]
+        if recorded.get("start"):
+            pids.insert(0, int(recorded["start"]))
+        pids = [p for p in pids if p != os.getpid()]
+        for pid in pids:
+            end_process(pid, force=False)
+        if ports_free(SERVICES, 15):
+            for pid in pids:
+                end_process(pid, force=True)
+        layout.run_file.unlink(missing_ok=True)
+    bound = ports_free(SERVICES, 5)
+    for service in SERVICES:
+        if service in bound:
+            say(f"{service.name}: something still listens on port {service.port}")
+        else:
+            say(f"{service.name}: port {service.port} is free")
+    return 1 if bound else 0
 
 
 def cmd_status(args: argparse.Namespace) -> int:
@@ -463,6 +548,8 @@ def main(argv: list[str] | None = None) -> int:
     install.set_defaults(func=cmd_install)
 
     sub.add_parser("start", help="run the services in the foreground").set_defaults(func=cmd_start)
+    sub.add_parser("stop", help="stop the services a start under this home runs"
+                   ).set_defaults(func=cmd_stop)
     sub.add_parser("status", help="what is installed and where").set_defaults(func=cmd_status)
 
     args = parser.parse_args(argv)

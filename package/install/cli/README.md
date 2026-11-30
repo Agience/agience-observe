@@ -40,7 +40,7 @@ reports a trust failure rather than a race.
 | mantle | 8082 | something is listening |
 
 Origin's rule is its key set rather than its port: an Origin that is listening and publishes no
-keys is an authority no peer could verify. Mantle publishes no health route, so the honest claim is
+keys is an authority no peer could verify. Mantle publishes no health route, so the accurate claim is
 that the port is bound.
 
 Both bind `127.0.0.1`. Serving a domain means putting a reverse proxy in front, not binding wider —

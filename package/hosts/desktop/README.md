@@ -250,7 +250,7 @@ Example:
 }
 ```
 
-Behavior:
+Behaviour:
 
 - the desktop host advertises this server to the authority as `local-mcp:sample`
 - backend routing understands the `local-mcp:` namespace

@@ -146,7 +146,7 @@ Rules the verdict is held to, each with a test named for it in `TrayStateTests.c
   vacuously.
 - **A starting instance never reads as healthy.** Green over something that has not answered yet is
   the one way this application can actively mislead.
-- **Foreign outranks degraded**, and keeps its own colour. On node 71 two abandoned processes once
+- **Foreign outranks degraded**, and keeps its own colour. On one machine two abandoned processes once
   held `:80` and `:443` and the status surface reported the proxy up, serving the squatter's 200.
 - **A disabled instance is not a failure.** An icon that is always amber is never read.
 - **An unrecognised state fails closed**, or every state a later build invents is born green on every

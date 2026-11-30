@@ -72,7 +72,7 @@ with it — which is why the menu reads *"Exit (stops the services)"*. It superv
 
 [`package/seeds/`](package/seeds/) holds three seed corpora — `admin`, `platform` and `user` — each
 an `artifacts/` and a `grants/` directory. The store ships bare and applies none of this at boot; a
-domain delivers its founding catalog and grants explicitly.
+domain delivers its founding catalogue and grants explicitly.
 
 ```bash
 ./package/pack-seeds.sh    # build the distributable tarball

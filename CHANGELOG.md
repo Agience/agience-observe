@@ -5,6 +5,12 @@ All notable changes to `agience-observe` are recorded here. The format follows
 
 ## [Unreleased]
 
+## [202611.29.1] - 2026-11-29
+
+### Changed
+
+- The documentation uses Canadian spelling throughout (`README.md`, `COMMERCIAL_LICENSE.md` and the desktop host, install CLI and manager READMEs), and the manager README describes an incident without naming the machine.
+
 ## [202611.18.1] - 2026-11-18
 
 ### Changed
