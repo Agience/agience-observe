@@ -5,6 +5,12 @@ All notable changes to `agience-observe` are recorded here. The format follows
 
 ## [Unreleased]
 
+## [202612.06.1] - 2026-12-06
+
+### Added
+
+- The manager has a Processes page. It signs in with an API key and lists the processes a supervisor reports in each artifact of kind `process` in one collection, with Start, Stop, Restart and the log for each. A button writes a request artifact, and the row changes when the supervisor writes its status again; the page reads every 15 s while it is shown.
+
 ## [202611.29.1] - 2026-11-29
 
 ### Changed

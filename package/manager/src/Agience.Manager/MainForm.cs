@@ -7,7 +7,7 @@ namespace Agience.Manager;
 /// </summary>
 /// <remarks>
 /// <para>
-/// One window, four pages, and no modal dialogs for anything that takes time. Setup runs for
+/// One window, five pages, and no modal dialogs for anything that takes time. Setup runs for
 /// minutes; a modal progress box over it means a person cannot look at the configuration that
 /// setup is about to use, and cannot read the status page to see what is already running.
 /// </para>
@@ -26,6 +26,7 @@ public sealed class MainForm : Form
         Configuration,
         Setup,
         Remove,
+        Processes,
     }
 
     private readonly TabControl _tabs = new();
@@ -33,6 +34,7 @@ public sealed class MainForm : Form
     private readonly ConfigPage _configuration;
     private readonly SetupPage _setup;
     private readonly RemovePage _remove;
+    private readonly ProcessesPage _processes;
 
     public MainForm(Supervisor supervisor)
     {
@@ -47,6 +49,7 @@ public sealed class MainForm : Form
         _configuration = new ConfigPage(supervisor, () => _status.Reload());
         _setup = new SetupPage(supervisor);
         _remove = new RemovePage(supervisor);
+        _processes = new ProcessesPage();
 
         _tabs.Dock = DockStyle.Fill;
         _tabs.Padding = new Point(14, 6);
@@ -54,6 +57,7 @@ public sealed class MainForm : Form
         _tabs.TabPages.Add(Wrap("Configuration", _configuration));
         _tabs.TabPages.Add(Wrap("Setup", _setup));
         _tabs.TabPages.Add(Wrap("Remove", _remove));
+        _tabs.TabPages.Add(Wrap("Processes", _processes));
         _tabs.SelectedIndexChanged += (_, _) => Current()?.OnShown();
 
         Controls.Add(_tabs);
