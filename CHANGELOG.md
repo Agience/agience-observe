@@ -5,6 +5,11 @@ All notable changes to `agience-observe` are recorded here. The format follows
 
 ## [Unreleased]
 
+## [202612.12.2] - 2026-12-12
+
+### Changed
+- The installer's and the manager's notes state their rules without naming anyone.
+
 ## [202612.06.1] - 2026-12-06
 
 ### Added

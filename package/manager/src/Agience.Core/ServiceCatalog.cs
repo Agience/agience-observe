@@ -148,7 +148,7 @@ public static class ServiceCatalog
     /// The gateway: op dispatch, persona registration, and the resolved type catalogue.
     /// </summary>
     /// <remarks>
-    /// ⭐ A GATEWAY, NOT A HOST [John, 2026-09-14]. Crystal is the routing and condensation layer;
+    /// ⭐ A GATEWAY, NOT A HOST. Crystal is the routing and condensation layer;
     /// it answers inside the chorus domain and fronts the personas rather than sitting behind them.
     /// There is no "crystal host".
     ///

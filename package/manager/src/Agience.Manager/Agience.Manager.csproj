@@ -10,7 +10,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <RootNamespace>Agience.Manager</RootNamespace>
-    <!-- â›” THE PRODUCT IS CALLED "Agience" â€” NOT "Agience Manager" [John, 2026-09-02]. This is
+    <!-- â›” THE PRODUCT IS CALLED "Agience" â€” NOT "Agience Manager". This is
          the name a PERSON sees: it is the exe in Task Manager, the folder under Program Files, and
          the label in Settings > Taskbar > Other system tray icons, which reads FileDescription.
          The C# namespace stays `Agience.Manager` because a namespace is a code-organisation detail

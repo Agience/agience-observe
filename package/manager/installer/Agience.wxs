@@ -37,7 +37,7 @@
            Scope="perMachine"
            Compressed="yes">
     <!--
-      ⛔ perMachine [John, 2026-09-02: "yes, per machine, UAC prompt is fine"]. It installs into
+      ⛔ perMachine: one install for the machine, with the UAC prompt that takes. It installs into
       Program Files, registers under HKLM, and asks for administrator once at install time.
 
       ⚑ THE OTHER TWO SCOPES WERE BUILT AND INSTALLED FIRST, AND BOTH PRODUCED AN INCOHERENT
@@ -91,8 +91,8 @@
 
       ⛔ MEASURED 2026-09-16, AND THIS IS WHY. A silent repair over a running tray returned
       **1641 — ERROR_SUCCESS_REBOOT_INITIATED** and Windows restarted the workstation, ending the
-      user's session and every service with no prompt. [John: "NEVER reboot. we shouldn't even need
-      to have that as an option."]
+      user's session and every service with no prompt. The rule: an install never reboots, and
+      offers no reboot as an option.
 
       ⚠ THE CAUSE IS FIXED SEPARATELY, and this does not paper over it: `StopAgience` now runs
       before `InstallValidate`, so no file is in use when MSI decides, and there is nothing to
