@@ -74,5 +74,14 @@
     </EmbeddedResource>
   </ItemGroup>
 
+  <!-- The icon is drawn from the committed brand mark by `installer/make-icon.ps1` before the
+       compile reads it, and again only when the mark changes, so a plain `dotnet build` of a fresh
+       clone builds. -->
+  <Target Name="MakeIcon" BeforeTargets="BeforeBuild"
+          Inputs="..\..\installer\agience-logo.png;..\..\installer\make-icon.ps1"
+          Outputs="..\..\installer\agience.ico">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\..\..\installer\make-icon.ps1&quot; -Source &quot;$(MSBuildProjectDirectory)\..\..\installer\agience-logo.png&quot; -Out &quot;$(MSBuildProjectDirectory)\..\..\installer\agience.ico&quot;" />
+  </Target>
+
 </Project>
 

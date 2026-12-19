@@ -96,12 +96,6 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
-      # `agience.ico` is gitignored on purpose: the brand mark `agience-logo.png` is committed and
-      # the icon is DERIVED from it on every build, so no binary blob is carried and no build reaches
-      # into one workstation's folder for it. `installer/build.ps1` runs this before packaging the
-      # MSI; a bare `dotnet build` does not, and `<ApplicationIcon>` then fails the compile outright.
-      - name: Draw agience.ico from the brand mark
-        run: pwsh package/manager/installer/make-icon.ps1
       - name: Build
         run: dotnet build package/manager/src/Agience.Manager/Agience.Manager.csproj -c Release --nologo
       - name: Test

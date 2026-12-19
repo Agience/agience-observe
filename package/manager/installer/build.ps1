@@ -55,12 +55,6 @@ if ($csproj -notmatch "<Version>$([regex]::Escape($Version))</Version>") {
 }
 Ok "version $Version agrees across the project and the package"
 
-# ── the icon ─────────────────────────────────────────────────────────────────────────────────────
-# Generated rather than committed, so it cannot drift from the green the tray paints for Healthy.
-Step 'drawing agience.ico'
-& (Join-Path $here 'make-icon.ps1') | Out-Null
-Ok 'agience.ico'
-
 # ── publish ──────────────────────────────────────────────────────────────────────────────────────
 Step "publishing $Configuration/$Runtime (self-contained, single file)"
 if (Test-Path $publish) { Remove-Item $publish -Recurse -Force }

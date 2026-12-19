@@ -2,7 +2,11 @@
 
 ## Build and test
 
+No keys or services are needed. [CLAUDE.md](CLAUDE.md) is the brief for a contributor's agent, with
+where the design lives and how the tray app is tested.
+
 ```bash
+pip install -e 'package/hosts/desktop[dev]'
 python -m pytest -q
 ```
 

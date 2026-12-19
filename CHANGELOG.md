@@ -5,6 +5,11 @@ All notable changes to `agience-observe` are recorded here. The format follows
 
 ## [Unreleased]
 
+## [202612.18.1] - 2026-12-18
+
+### Fixed
+- A plain `dotnet build` of the manager on a fresh clone builds: the project draws its icon from the brand mark before the compile.
+
 ## [202612.12.2] - 2026-12-12
 
 ### Changed
